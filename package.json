@@ -1,0 +1,23 @@
+{
+  "name": "tree-sitter-thunky",
+  "version": "0.0.1",
+  "description": "Tree-sitter grammar for the Thunky language",
+  "repository": "https://github.com/Castux/tree-sitter-thunky",
+  "keywords": [
+    "parser",
+    "tree-sitter",
+    "thunky"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "queries/",
+    "src/"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "^0.26.0"
+  }
+}

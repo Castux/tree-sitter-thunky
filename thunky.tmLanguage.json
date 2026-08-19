@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "thunky",
+  "scopeName": "source.th",
+  "fileTypes": ["th", "þ"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string_double" },
+    { "include": "#string_single" },
+    { "include": "#keyword" },
+    { "include": "#builtin" },
+    { "include": "#number" },
+    { "include": "#operator" },
+    { "include": "#qualified_name" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-dash.th",
+      "match": "--.*$"
+    },
+    "string_double": {
+      "name": "string.quoted.double.th",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": []
+    },
+    "string_single": {
+      "name": "string.quoted.single.th",
+      "begin": "'",
+      "end": "'",
+      "patterns": []
+    },
+    "keyword": {
+      "name": "keyword.control.th",
+      "match": "\\b(let|in|module|import)\\b"
+    },
+    "builtin": {
+      "name": "support.function.builtin.th",
+      "match": "\\b(add|mul|sub|div|fdiv|mod|fmod|pow|sqrt|eq|lt|lte|gte|gt|neq|equal|eval|peek|show|write|bwrite|stdin|bstdin)\\b"
+    },
+    "number": {
+      "name": "constant.numeric.th",
+      "match": "\\b[0-9]+(\\.[0-9]+)?\\b"
+    },
+    "operator": {
+      "name": "keyword.operator.th",
+      "match": "->|<\\*|\\*>|[><=,;.]"
+    },
+    "qualified_name": {
+      "name": "meta.qualified-name.th",
+      "match": "([a-zA-Z_][a-zA-Z0-9_]*)\\.([a-zA-Z_][a-zA-Z0-9_]*)",
+      "captures": {
+        "1": { "name": "entity.name.namespace.th" },
+        "2": { "name": "variable.other.member.th" }
+      }
+    }
+  }
+}

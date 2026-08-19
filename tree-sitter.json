@@ -1,0 +1,27 @@
+{
+  "grammars": [
+    {
+      "name": "thunky",
+      "scope": "source.th",
+      "file-types": [
+        "th",
+        "þ"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^thunky$"
+    }
+  ],
+  "metadata": {
+    "package-name": "tree-sitter-thunky",
+    "version": "0.0.1",
+    "authors": [
+      {
+        "name": "Noé Falzon",
+        "email": "noe@hive.fi"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/Castux/tree-sitter-thunky"
+    }
+  }
+}
