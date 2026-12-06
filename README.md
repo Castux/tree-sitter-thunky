@@ -1,11 +1,17 @@
 # tree-sitter-thunky
 
 A [tree-sitter](https://tree-sitter.github.io/) grammar for
-[Thunky](https://github.com/Castux/thunky) — a purely functional, dynamic,
-lazily evaluated toy language. Recognises `.th` and `.þ`.
+[Thunky](https://github.com/Castux/thunky) — a purely functional, statically
+typed, lazily evaluated toy language. Recognises `.th` and `.þ`.
+
+It covers Thunky 2: type and alias declarations, signatures and annotations,
+constructors and constructor patterns, `as` patterns and the `_` wildcard,
+tuples (`[a, b]`) apart from lists (`[a; b]`), and `!`-marked partial names.
+It is for highlighting and navigation, not validation: it accepts a little more
+than the compiler (`p as x` anywhere an expression can stand, for instance).
 
 The language reference this grammar tracks is
-[`docs/LANGUAGE.md`](https://github.com/Castux/thunky/blob/master/docs/LANGUAGE.md)
+[`docs/LANGUAGE.md`](https://github.com/Castux/thunky/blob/v2/docs/LANGUAGE.md)
 in the main repository: same keywords, same operators, same builtin list.
 
 ## Layout
@@ -26,7 +32,7 @@ is the whole parser.
 After any change to `grammar.js`, regenerate and commit `src/`:
 
 ```sh
-tree-sitter generate
+tree-sitter generate --abi 14
 tree-sitter parse path/to/file.þ      # or: tree-sitter test
 ```
 
@@ -34,14 +40,13 @@ tree-sitter parse path/to/file.þ      # or: tree-sitter test
 than running the tree-sitter CLI themselves.
 
 Note that `tree-sitter generate` emits whatever parser ABI your CLI supports
-(0.26 emits ABI 15). The committed parser is ABI 14; regenerating with a newer
-CLI bumps it, which older consumers may not load. Check that before committing a
-regeneration you did not intend.
+(0.26 emits ABI 15). The committed parser is ABI 14, for older consumers, so
+regenerate with `tree-sitter generate --abi 14`.
 
 ## Consumers
 
 The Zed extension lives in the main repository at
-[`etc/zed/`](https://github.com/Castux/thunky/tree/master/etc/zed) and pins this
+[`etc/zed/`](https://github.com/Castux/thunky/tree/v2/etc/zed) and pins this
 repo by commit in its `extension.toml`:
 
 ```toml

@@ -1,150 +1,205 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// Tree-sitter grammar for Thunky 2 (docs/LANGUAGE.md in the main repository).
+// It is for highlighting and navigation, not validation: it accepts what the
+// compiler accepts, and a little more where being exact would cost conflicts.
+// As in the compiler, a pattern is read as an expression: a lambda's pattern
+// is an application or an atom, and `p as x` may appear wherever an
+// expression can (the compiler then rejects it outside a pattern).
+
+const sep1 = (rule, separator) => seq(rule, repeat(seq(separator, rule)));
+
 module.exports = grammar({
   name: 'thunky',
 
   extras: $ => [/\s+/, $.comment],
 
-  // Used to identify keywords so the lexer doesn't mis-lex them as identifiers.
+  // Keywords are extracted from identifiers, so `type` or `as` never lexes as a
+  // name.
   word: $ => $.identifier,
 
   rules: {
 
     // ----------------------------------------------------------------- root
-    // A source file is either a program (expression) or a module declaration.
+    // A program is an expression; a module is `module` and its declarations.
     source_file: $ => seq(
       optional($.import_clause),
       choice($.module_declaration, $._expr),
     ),
 
-    module_declaration: $ => seq(
-      'module',
+    import_clause: $ => seq('import', sep1($.identifier, ','), 'in'),
+
+    module_declaration: $ => seq('module', optional(sep1($._declaration, ','))),
+
+    // ------------------------------------------------------- declarations
+    _declaration: $ => choice(
       $.binding,
-      repeat(seq(',', $.binding)),
+      $.signature,
+      $.type_declaration,
+      $.alias_declaration,
     ),
 
-    import_clause: $ => seq(
-      'import',
-      $.identifier,
-      repeat(seq(',', $.identifier)),
-      'in',
-    ),
+    binding: $ => seq(field('name', $.identifier), '=', field('value', $._expr)),
 
-    // ----------------------------------------------------------- bindings
-    binding: $ => seq(
-      field('name', $.identifier),
+    signature: $ => seq(field('name', $.identifier), ':', field('type', $._type)),
+
+    type_declaration: $ => seq(
+      'type',
+      field('name', alias($.upper, $.type_identifier)),
+      repeat(alias($.identifier, $.type_variable)),
       '=',
-      field('value', $._expr),
+      sep1($.constructor_declaration, '|'),
     ),
+
+    constructor_declaration: $ => seq(
+      field('name', alias($.upper, $.constructor)),
+      repeat($._type_atom),
+    ),
+
+    alias_declaration: $ => seq(
+      'alias',
+      field('name', alias($.upper, $.type_identifier)),
+      repeat(alias($.identifier, $.type_variable)),
+      '=',
+      $._type,
+    ),
+
+    // ---------------------------------------------------------------- types
+    _type: $ => choice($.function_type, $.type_application, $._type_atom),
+
+    function_type: $ => prec.right(1, seq(
+      choice($.type_application, $._type_atom),
+      '->',
+      $._type,
+    )),
+
+    type_application: $ => prec.left(2, seq(
+      choice(alias($.upper, $.type_identifier), $.qualified_type),
+      repeat1($._type_atom),
+    )),
+
+    _type_atom: $ => choice(
+      alias($.upper, $.type_identifier),
+      $.qualified_type,
+      alias($.identifier, $.type_variable),
+      alias('_', $.type_hole),
+      $.tuple_type,
+      $.paren_type,
+    ),
+
+    qualified_type: $ => seq(
+      field('module', $.identifier),
+      '.',
+      field('name', alias($.upper, $.type_identifier)),
+    ),
+
+    tuple_type: $ => seq('[', $._type, repeat1(seq(',', $._type)), ']'),
+
+    paren_type: $ => seq('(', $._type, ')'),
 
     // ----------------------------------------------------------------- exprs
     _expr: $ => choice(
       $.let_expr,
-      $.lambda_arrow,   // pattern -> body  (arrow form — NOT in _atomic_expr)
-      // lambda_brace omitted here: it reaches _expr via _operand → _atomic_expr,
-      // avoiding the _expr/_atomic_expr ambiguity at reduce time.
+      $.lambda_arrow,
       $.operation,
+      $.as_pattern,
       $._operand,
     ),
 
-    let_expr: $ => seq(
-      'let',
-      $.binding,
-      repeat(seq(',', $.binding)),
-      'in',
-      $._expr,
-    ),
+    let_expr: $ => seq('let', sep1($._declaration, ','), 'in', $._expr),
 
     // -------------------------------------------------------------- lambdas
-    // Arrow form: the pattern is an _atomic_expr so that
-    //   f x -> body  parses as  f (x -> body),  not  (f x) -> body.
-    // Right-associative so  x -> y -> z  is  x -> (y -> z).
+    // Arrow form: `Some x -> body`; right-associative, so `x -> y -> z` is
+    // `x -> (y -> z)`.
     lambda_arrow: $ => prec.right(0, seq(
-      field('pattern', $._atomic_expr),
+      field('pattern', $._pattern),
       '->',
       field('body', $._expr),
     )),
 
-    // Brace form: acts as an _atomic_expr (has clear { } delimiters).
-    lambda_brace: $ => seq(
-      '{',
-      $.lambda_case,
-      repeat(seq(',', $.lambda_case)),
-      '}',
+    lambda_brace: $ => seq('{', sep1($.lambda_case, ','), '}'),
+
+    // A case's pattern: a constructor applied to sub-patterns, an atom, either
+    // one named with `as`.
+    lambda_case: $ => prec.right(0, seq(
+      field('pattern', $._pattern),
+      '->',
+      field('body', $._expr),
+    )),
+
+    _pattern: $ => choice($.as_pattern, $.application, $._atomic_expr),
+
+    as_pattern: $ => seq(
+      choice($.application, $._atomic_expr),
+      'as',
+      field('name', $.identifier),
     ),
 
-    lambda_case: $ => prec.right(0, seq(
-      field('pattern', $._atomic_expr),
-      '->',
-      field('body', $._expr),
-    )),
-
     // ---------------------------------------------------------- operations
-    // The four pipe/compose operators; no mixing (enforced semantically).
+    // The four pipe and composition operators (not mixed in one chain: a
+    // semantic rule, not checked here).
     operation: $ => prec.left(1, seq(
       $._operand,
-      repeat1(seq(
-        field('operator', choice('>', '<', '*>', '<*')),
-        $._operand,
-      )),
+      repeat1(seq(field('operator', choice('>', '<', '*>', '<*')), $._operand)),
     )),
 
-    // --------------------------------------------------------- application
     _operand: $ => choice($.application, $._atomic_expr),
 
-    application: $ => prec.left(2, seq(
-      $._atomic_expr,
-      repeat1($._atomic_expr),
-    )),
+    application: $ => prec.left(2, seq($._atomic_expr, repeat1($._atomic_expr))),
 
     // -------------------------------------------------------- atomic exprs
     _atomic_expr: $ => choice(
       $.qualified_name,
+      $.qualified_constructor,
+      alias($.upper, $.constructor),
       $.number,
       $.string,
       $.identifier,
+      alias('_', $.wildcard),
       $.tuple,
       $.list,
-      $.lambda_brace,   // brace form only — arrow form omitted to avoid conflict
+      $.lambda_brace,
       $.paren_expr,
+      $.annotation,
     ),
 
     paren_expr: $ => seq('(', $._expr, ')'),
 
-    qualified_name: $ => seq(
+    // (e : T)
+    annotation: $ => seq('(', $._expr, ':', field('type', $._type), ')'),
+
+    qualified_name: $ => seq(field('module', $.identifier), '.', field('name', $.identifier)),
+
+    qualified_constructor: $ => seq(
       field('module', $.identifier),
       '.',
-      field('name', $.identifier),
+      field('name', alias($.upper, $.constructor)),
     ),
 
-    // Tuple: []  [e]  [e, e, …]
-    // Disambiguated from list by separator: comma vs semicolon.
-    tuple: $ => seq(
+    // A tuple has two fields or more, separated by commas: [a, b].
+    tuple: $ => seq('[', $._expr, repeat1(seq(',', $._expr)), ']'),
+
+    // A list: [], [a], [a;], [a; b; …].
+    list: $ => seq(
       '[',
-      optional(seq($._expr, repeat(seq(',', $._expr)))),
+      optional(seq($._expr, repeat(seq(';', $._expr)), optional(';'))),
       ']',
     ),
 
-    // List: [e;]  [e; e; …]   (no trailing semicolon in multi-element form)
-    list: $ => seq(
-      '[',
-      $._expr,
-      choice(
-        seq(';', ']'),
-        seq(repeat1(seq(';', $._expr)), ']'),
-      ),
-    ),
-
     // ------------------------------------------------------------ tokens
-    identifier: _ => /[a-zA-Z_][a-zA-Z0-9_]*/,
+    // A value name may end in `!`, the mark of a partial binding.
+    identifier: _ => /[a-z_][a-zA-Z0-9_]*!?/,
+
+    // Types and constructors: an uppercase initial.
+    upper: _ => /[A-Z][a-zA-Z0-9_]*/,
 
     number: _ => /[0-9]+(\.[0-9]+)?/,
 
-    // Strings: no escape sequences, single-line.
+    // Strings: no escape sequences; may span lines.
     string: _ => choice(
-      token(seq('"', /[^"\n]*/, '"')),
-      token(seq("'", /[^'\n]*/, "'")),
+      token(seq('"', /[^"]*/, '"')),
+      token(seq("'", /[^']*/, "'")),
     ),
 
     comment: _ => token(seq('--', /.*/)),
