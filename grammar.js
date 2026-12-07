@@ -213,7 +213,7 @@ module.exports = grammar({
 
     escape_sequence: _ => token.immediate(seq(
       '\\',
-      choice(/[ntr\\"']/, /u\{[0-9a-fA-F]{1,6}\}/),
+      choice(/[ntr\\"]/, /u[0-9a-fA-F]{1,6}/),
     )),
 
     comment: _ => token(seq('--', /.*/)),
