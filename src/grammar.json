@@ -26,6 +26,19 @@
               "name": "module_declaration"
             },
             {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "private_declarations"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "module_declaration"
+                }
+              ]
+            },
+            {
               "type": "SYMBOL",
               "name": "_expr"
             }
@@ -59,6 +72,44 @@
                   {
                     "type": "SYMBOL",
                     "name": "identifier"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "in"
+        }
+      ]
+    },
+    "private_declarations": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "let"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_declaration"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_declaration"
                   }
                 ]
               }
