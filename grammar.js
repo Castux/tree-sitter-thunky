@@ -194,13 +194,27 @@ module.exports = grammar({
     // Types and constructors: an uppercase initial.
     upper: _ => /[A-Z][a-zA-Z0-9_]*/,
 
-    number: _ => /[0-9]+(\.[0-9]+)?/,
+    // An optional minus sign glued to the digits; decimal with fraction and
+    // exponent, hexadecimal, binary.
+    number: _ => /-?(0x[0-9a-fA-F]+|0b[01]+|[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?)/,
 
-    // Strings: no escape sequences; may span lines.
-    string: _ => choice(
-      token(seq('"', /[^"]*/, '"')),
+    // Strings may span lines. "…" decodes escapes; '…' is raw.
+    string: $ => choice(
+      seq(
+        '"',
+        repeat(choice(
+          alias(token.immediate(prec(1, /[^"\\]+/)), $.string_content),
+          $.escape_sequence,
+        )),
+        token.immediate('"'),
+      ),
       token(seq("'", /[^']*/, "'")),
     ),
+
+    escape_sequence: _ => token.immediate(seq(
+      '\\',
+      choice(/[ntr\\"']/, /u\{[0-9a-fA-F]{1,6}\}/),
+    )),
 
     comment: _ => token(seq('--', /.*/)),
   },

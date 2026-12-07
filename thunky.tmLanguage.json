@@ -47,7 +47,16 @@
       "name": "string.quoted.double.th",
       "begin": "\"",
       "end": "\"",
-      "patterns": []
+      "patterns": [
+        {
+          "name": "constant.character.escape.th",
+          "match": "\\\\([ntr\\\\\"']|u\\{[0-9a-fA-F]{1,6}\\})"
+        },
+        {
+          "name": "invalid.illegal.escape.th",
+          "match": "\\\\."
+        }
+      ]
     },
     "string_single": {
       "name": "string.quoted.single.th",
@@ -57,15 +66,15 @@
     },
     "keyword": {
       "name": "keyword.control.th",
-      "match": "\b(let|in|module|import|type|alias|as)\b"
+      "match": "\\b(let|in|module|import|type|alias|as)\\b"
     },
     "builtin": {
       "name": "support.function.builtin.th",
-      "match": "\b(add|sub|mul|div|fdiv|mod|fmod|pow|sqrt|eq|neq|lt|lte|gte|gt|equal|hash|string|eval|peek|show|write|bwrite|stdin|bstdin|seq|unreachable|abort)\b"
+      "match": "\\b(add|sub|mul|div|fdiv|mod|fmod|pow|sqrt|eq|neq|lt|lte|gte|gt|equal|hash|string|eval|peek|show|write|bwrite|stdin|bstdin|seq|unreachable|abort)\\b"
     },
     "number": {
       "name": "constant.numeric.th",
-      "match": "\\b[0-9]+(\\.[0-9]+)?\\b"
+      "match": "-?\\b(0x[0-9a-fA-F]+|0b[01]+|[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?)\\b"
     },
     "operator": {
       "name": "keyword.operator.th",
