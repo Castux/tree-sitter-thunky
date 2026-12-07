@@ -118,7 +118,7 @@ module.exports = grammar({
       field('body', $._expr),
     )),
 
-    lambda_brace: $ => seq('{', sep1($.lambda_case, ','), '}'),
+    lambda_brace: $ => seq(choice('{', '{!'), sep1($.lambda_case, ','), '}'),
 
     // A case's pattern: a constructor applied to sub-patterns, an atom, either
     // one named with `as`.
