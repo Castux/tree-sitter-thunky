@@ -23,21 +23,21 @@ module.exports = grammar({
 
     // ----------------------------------------------------------------- root
     // A program is an expression; a module is `module` and its declarations,
-    // optionally after `let … in` and its private declarations.
+    // optionally followed by `internal` and its internal declarations.
     source_file: $ => seq(
       optional($.import_clause),
-      choice(
-        $.module_declaration,
-        seq($.private_declarations, $.module_declaration),
-        $._expr,
-      ),
+      choice($.module_declaration, $._expr),
     ),
 
     import_clause: $ => seq('import', sep1($.identifier, ','), 'in'),
 
-    private_declarations: $ => seq('let', sep1($._declaration, ','), 'in'),
+    module_declaration: $ => seq(
+      'module',
+      optional(sep1($._declaration, ',')),
+      optional($.internal_declarations),
+    ),
 
-    module_declaration: $ => seq('module', optional(sep1($._declaration, ','))),
+    internal_declarations: $ => seq('internal', optional(sep1($._declaration, ','))),
 
     // ------------------------------------------------------- declarations
     _declaration: $ => choice(

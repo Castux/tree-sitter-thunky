@@ -499,6 +499,33 @@
     }
   },
   {
+    "type": "internal_declarations",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "binding",
+          "named": true
+        },
+        {
+          "type": "signature",
+          "named": true
+        },
+        {
+          "type": "type_declaration",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "lambda_arrow",
     "named": true,
     "fields": {
@@ -988,6 +1015,10 @@
           "named": true
         },
         {
+          "type": "internal_declarations",
+          "named": true
+        },
+        {
           "type": "signature",
           "named": true
         },
@@ -1207,33 +1238,6 @@
     }
   },
   {
-    "type": "private_declarations",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "alias_declaration",
-          "named": true
-        },
-        {
-          "type": "binding",
-          "named": true
-        },
-        {
-          "type": "signature",
-          "named": true
-        },
-        {
-          "type": "type_declaration",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "qualified_constructor",
     "named": true,
     "fields": {
@@ -1428,10 +1432,6 @@
         },
         {
           "type": "paren_expr",
-          "named": true
-        },
-        {
-          "type": "private_declarations",
           "named": true
         },
         {
@@ -1754,6 +1754,10 @@
   },
   {
     "type": "in",
+    "named": false
+  },
+  {
+    "type": "internal",
     "named": false
   },
   {
