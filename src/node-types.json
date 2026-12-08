@@ -1757,10 +1757,6 @@
     "named": false
   },
   {
-    "type": "internal",
-    "named": false
-  },
-  {
     "type": "let",
     "named": false
   },
@@ -1791,6 +1787,10 @@
   {
     "type": "type_variable",
     "named": true
+  },
+  {
+    "type": "where",
+    "named": false
   },
   {
     "type": "wildcard",

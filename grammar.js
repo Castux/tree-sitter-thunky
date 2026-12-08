@@ -23,7 +23,7 @@ module.exports = grammar({
 
     // ----------------------------------------------------------------- root
     // A program is an expression; a module is `module` and its declarations,
-    // optionally followed by `internal` and its internal declarations.
+    // optionally followed by `where` and its internal declarations.
     source_file: $ => seq(
       optional($.import_clause),
       choice($.module_declaration, $._expr),
@@ -37,7 +37,7 @@ module.exports = grammar({
       optional($.internal_declarations),
     ),
 
-    internal_declarations: $ => seq('internal', optional(sep1($._declaration, ','))),
+    internal_declarations: $ => seq('where', optional(sep1($._declaration, ','))),
 
     // ------------------------------------------------------- declarations
     _declaration: $ => choice(

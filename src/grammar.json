@@ -130,7 +130,7 @@
       "members": [
         {
           "type": "STRING",
-          "value": "internal"
+          "value": "where"
         },
         {
           "type": "CHOICE",
